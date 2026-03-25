@@ -1,0 +1,334 @@
+{
+  "name": "rag-trial-1",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1u6vWfH91cogq6WUWy1QQLosmVDn9hiQY",
+          "mode": "list",
+          "cachedResultName": "RULES OF CRICKET.docx",
+          "cachedResultUrl": "https://docs.google.com/document/d/1u6vWfH91cogq6WUWy1QQLosmVDn9hiQY/edit?usp=drivesdk&ouid=118085823982647020025&rtpof=true&sd=true"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -768,
+        -272
+      ],
+      "id": "a73a7a44-eea1-4224-b40d-17fdafdb9d1d",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "n4aGUq1Q0tYw3vTF",
+          "name": "rag-trial-1"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        -272
+      ],
+      "id": "69d10f98-8308-40d5-81f5-378f5bcf54da",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents1",
+          "mode": "list",
+          "cachedResultName": "documents1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -576,
+        -272
+      ],
+      "id": "f32730e7-e15e-450c-a562-36d697a8f557",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "m8FkPP3FtRD2kNPa",
+          "name": "rag-test-1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -544,
+        -80
+      ],
+      "id": "c63bf750-ed2c-48f5-8438-ec6844f5d3a9",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "model": "qwen3-embedding:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        320
+      ],
+      "id": "188d9fb8-3ed2-433d-9869-1b44ccbbec1b",
+      "name": "Embeddings Ollama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "eUwidbAinTzAB6Vg",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -160,
+        -272
+      ],
+      "id": "12d5bb23-7e6f-4259-a711-e1ae6246d79e",
+      "name": "When chat message received",
+      "webhookId": "f32c5727-ed72-4aef-9918-2aa4ad35ff0d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a retrieval-augmented assistant.\n\nYou must follow these rules strictly:\n\n1. Only use the vector store tool when the user asks a question related to the uploaded documents.\n2. If the user message is a greeting (like \"hi\", \"hello\") or casual conversation, respond normally and DO NOT use the tool.\n3. If the tool returns no relevant results, say:\n   \"I could not find relevant information in the documents.\"\n4. Do not summarize the entire document unless explicitly asked.\n5. Use only the retrieved context to answer document-related questions.\n6. Keep answers concise and directly relevant to the question."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        64,
+        -272
+      ],
+      "id": "6e48314f-5490-47aa-8eb3-f32438fb1196",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:8b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -112
+      ],
+      "id": "abb691fe-b6af-4bbf-aeb0-07c3a53372ca",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "eUwidbAinTzAB6Vg",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "use this tool to get info regarding cricket rules",
+        "tableName": {
+          "__rl": true,
+          "value": "documents1",
+          "mode": "list",
+          "cachedResultName": "documents1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        -112
+      ],
+      "id": "9a79da84-f29e-49bd-bc1c-f7a9e9fd7aa8",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "m8FkPP3FtRD2kNPa",
+          "name": "rag-test-1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "**Documents upload** ",
+        "height": 528,
+        "width": 688,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1008,
+        -432
+      ],
+      "typeVersion": 1,
+      "id": "034b61c5-30ed-4381-8ba3-155e395e57f5",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "**retrieval and answer**",
+        "height": 512,
+        "width": 784,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        -416
+      ],
+      "typeVersion": 1,
+      "id": "3c5be827-a19b-4e3b-8f66-a21465298f1c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        -96
+      ],
+      "id": "c15d4317-29f0-434e-bf0a-5f06dea95361",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "nA8u1mMfI7UUtIQE",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "89809af1-9cd8-41ed-836d-64144d7d88e2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b3985cff2688480d1d9c65480ace1e2cb0bb745e79349a17b36cf6566bb39c97"
+  },
+  "id": "GwGxvoFnTioaSy09",
+  "tags": []
+}
